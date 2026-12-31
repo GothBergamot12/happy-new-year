@@ -330,27 +330,51 @@
       message.textContent = 'Ты чё бля';
     }
 
-    function saveWish() {
-      const wish = document.getElementById('wish').value.trim();
-      if (!wish) {
-        const field = document.getElementById('wish');
-        field.focus();
-        let warning = document.getElementById('wishWarning');
-        if (!warning) {
-          warning = document.createElement('p');
-          warning.id = 'wishWarning';
-          warning.className = 'small';
-          warning.style.color = '#e8a0ad';
-          field.insertAdjacentElement('afterend', warning);
-        }
-        warning.textContent = 'Будешь молчать - я напишу в посольство и тебя депортируют домой';
-        return;
-      }
-      // Пока сохраняем ответ только в этом браузере.
-      // На следующем этапе подключим отправку в Telegram.
-      localStorage.setItem('aliya_new_year_wish', wish);
-      nextStep();
+    
+async function saveWish() {
+  const wish = document.getElementById('wish').value.trim();
+
+  if (!wish) {
+    const field = document.getElementById('wish');
+    field.focus();
+
+    let warning = document.getElementById('wishWarning');
+
+    if (!warning) {
+      warning = document.createElement('p');
+      warning.id = 'wishWarning';
+      warning.className = 'small';
+      warning.style.color = '#e8a0ad';
+      field.insertAdjacentElement('afterend', warning);
     }
+
+    warning.textContent = 'Будешь молчать - я напишу в посольство и тебя депортируют домой';
+    return;
+  }
+
+  const SCRIPT_URL = 'ВСТАВЬ_СЮДА_URL_ИЗ_GOOGLE_APPS_SCRIPT';
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify({
+        message: wish
+      })
+    });
+
+    localStorage.setItem('aliya_new_year_wish', wish);
+    nextStep();
+
+  } catch (error) {
+    alert('Не удалось отправить сообщение. Попробуй ещё раз.');
+    console.error(error);
+  }
+}
+
 
     function finish() {
       step = 5;
